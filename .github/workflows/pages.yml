@@ -1,5 +1,5 @@
 name: pages
-on: { push: { branches: [main] } }
+on: { push: { branches: [main] }, workflow_dispatch: {} }
 permissions: { pages: write, id-token: write, contents: read }
 jobs:
   deploy:
@@ -7,6 +7,7 @@ jobs:
     environment: { name: github-pages }
     steps:
       - uses: actions/checkout@v4
+      - run: sed -i "s|__REPO__|$GITHUB_REPOSITORY|g" website/index.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: website }
       - uses: actions/deploy-pages@v4
