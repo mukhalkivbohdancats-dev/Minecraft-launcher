@@ -9,8 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install pywebview pyinstaller
-      - run: pyinstaller --onefile --noconsole --name Kishka_Launcher_1.0 --add-data "ui;ui" app.py
+      - run: pip install pywebview pyinstaller "minecraft-launcher-lib>=6.5,<8"
+      - run: pyinstaller --onefile --noconsole --name Kishka_Launcher_1.0 --add-data "ui;ui" --collect-data minecraft_launcher_lib app.py
       - uses: softprops/action-gh-release@v2
         with: { tag_name: v1.0, files: dist/Kishka_Launcher_1.0.exe }
   android:
