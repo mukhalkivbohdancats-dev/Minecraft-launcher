@@ -1,4 +1,4 @@
-import os, sys, urllib.request, webbrowser, webview
+import base64, os, sys, urllib.request, webbrowser, webview
 
 class Api:
     def get(self, url):
@@ -9,7 +9,14 @@ class Api:
             webbrowser.open(url)
     def play(self):
         os.startfile("minecraft://")
+    def save(self, data):
+        folder = os.path.join(os.path.expanduser("~"), "Downloads")
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, "kishka_skin.png")
+        with open(path, "wb") as f:
+            f.write(base64.b64decode(data))
+        return path
 
 base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-webview.create_window("Kishka Launcher", os.path.join(base, "ui", "index.html"), js_api=Api(), width=1000, height=650)
+webview.create_window("Kishka Launcher", os.path.join(base, "ui", "index.html"), js_api=Api(), width=1100, height=720)
 webview.start(private_mode=False)
