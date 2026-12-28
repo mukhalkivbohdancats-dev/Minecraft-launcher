@@ -8,7 +8,7 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:none}
 .on{background:#ff9d2e;color:#1d1200;box-shadow:0 4px 0 #a85a08}
 .logo{font:900 30px system-ui;color:#ff9d2e;text-shadow:0 4px 0 #6d3600;padding:0 6px 10px}
 nav button{text-align:left;font-size:16px}
-.hero{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:30px 22px;border-radius:14px;border-top:18px solid #46b45a;background:#6b4a33}
+.hero{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;min-height:230px;padding:22px;border-radius:16px;border:3px solid #0008;background:var(--scene) center/cover;image-rendering:pixelated;text-shadow:0 3px 0 #000}nav button:hover,.v:hover{filter:brightness(1.3)}
 .play{background:#4fd06a;color:#06240d;font-size:24px;padding:16px 46px;box-shadow:0 6px 0 #24803a}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
 .v{display:flex;gap:10px;align-items:center;background:#222742;border:2px solid #343b61;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
@@ -77,5 +77,15 @@ function editor(m){const file=h('input',{type:'file',accept:'image/png',hidden:t
  m.append(h('h1',{textContent:t(7)}),h('div',{className:'row'},h('label',{className:'btn on'},t(10),file),btn(t(11),save,'play'),btn(t(12),()=>{keep();template()}),btn(t(13),()=>{keep();x2.clearRect(0,0,64,64);changed()}),btn(t(18),()=>{if(undo.length){x2.putImageData(undo.pop(),0,0);changed()}})),
  h('div',{className:'row'},...[14,15,16,17].map(i=>btn(t(i),()=>{tool=i;draw()},tool==i?'on':'')),picker,...['#000000','#ffffff','#e0a77d','#5a3418','#e8892b','#d63c3c','#46b45a','#35406e'].map(c=>h('button',{className:'sw',style:'background:'+c,onclick:()=>{color=picker.value=c}}))),
  h('div',{className:'row'},skin,view),h('p',{textContent:t(21)}))}
+function scene(c,T=0){const x=c.getContext('2d'),W=c.width,H=c.height,R=(k,a,b,w=1,h=1)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},g=i=>((H*.76+Math.sin(i/31+2)*6)/4|0)*4;
+ ['#171a45','#2d2a6b','#573a7e','#9c4c78','#e07560','#ffab4d'].forEach((k,i)=>R(k,0,i*H/8|0,W,H));
+ for(let i=0;i<50;i++)R('#fff',i*47%W,i*29%(H/3|0));R('#ffe08a',W-42,12,14,14);
+ for(const[a,b]of[[20,18],[110,30],[190,10]]){const p=(a+T)%(W+40)-30;R('#f7c9d0',p,b,24,4);R('#f7c9d0',p+6,b-4,12,4)}
+ for(let i=0;i<W;i+=4)R('#46306b',i,((H*.6+Math.sin(i/23)*8)/4|0)*4,4,H);
+ for(let i=0;i<W;i+=4){const y=g(i);R('#56c96a',i,y,4,4);R('#2e8a42',i,y+4,4,2);R('#6b4a33',i,y+6,4,14);R('#565a70',i,y+20,4,H);if(i*7%5<2)R('#8a6343',i+1,y+9,2,2)}
+ for(const a of[24,64,W-40]){const y=g(a);R('#5b3a22',a,y-12,4,12);R('#23713a',a-6,y-24,16,12);R('#2e8a42',a-2,y-28,8,4)}
+ const cx=W*.68|0,cy=g(cx+4)-10,C={o:'#ff9d2e',k:'#22160c',p:'#ff6f91',w:'#fff1d6'};
+ ['.o....o','.oo..oo','.oooooo','.okooko','.ooppoo','..oooo....o','.oowwoo...o','.oowwooooo','.oowwoooo','.ww..ww'].forEach((r,j)=>[...r].forEach((k,i)=>C[k]&&R(C[k],cx+i,cy+j)))}
+const sc=h('canvas',{width:240,height:100});scene(sc);document.documentElement.style.setProperty('--scene',`url(${sc.toDataURL()})`);
 if(S.skin)load(S.skin);else template();draw();
 </script>
