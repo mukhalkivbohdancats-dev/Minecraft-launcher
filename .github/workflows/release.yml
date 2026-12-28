@@ -1,5 +1,6 @@
 name: release
-on: { push: { tags: ['v*'] } }
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+concurrency: { group: release, cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   windows:
@@ -11,7 +12,7 @@ jobs:
       - run: pip install pywebview pyinstaller
       - run: pyinstaller --onefile --noconsole --name Kishka_Launcher_1.0 --add-data "ui;ui" app.py
       - uses: softprops/action-gh-release@v2
-        with: { files: dist/Kishka_Launcher_1.0.exe }
+        with: { tag_name: v1.0, files: dist/Kishka_Launcher_1.0.exe }
   android:
     needs: windows
     runs-on: ubuntu-latest
@@ -24,4 +25,4 @@ jobs:
       - run: gradle -p android assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Kishka_Launcher_1.0.apk
       - uses: softprops/action-gh-release@v2
-        with: { files: Kishka_Launcher_1.0.apk }
+        with: { tag_name: v1.0, files: Kishka_Launcher_1.0.apk }
