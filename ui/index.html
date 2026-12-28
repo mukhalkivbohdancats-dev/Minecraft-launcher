@@ -13,17 +13,17 @@ ru:['Язык','Версии','Поиск','Выбрать','Скачать','И
 en:['Language','Versions','Search','Select','Download','Play','Skins','Settings','Loading…','Could not load the list. Check your connection.','Coming in the next version','All']};
 const S=localStorage,$=s=>document.querySelector(s),cache={};let lang=S.lang,tab='java';
 const win=()=>window.pywebview,t=i=>T[lang||'uk'][i];
-const get=async u=>JSON.parse(win()?await pywebview.api.get(u):await (await fetch(u)).text());
+const bridge=new Promise(r=>{if(window.A||window.pywebview?.api?.get)r();addEventListener('pywebviewready',r);setTimeout(r,3000)});
+const get=async u=>{await bridge;if(window.pywebview?.api?.get)return JSON.parse(await pywebview.api.get(u));const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
 async function java(){return(await get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')).versions.map(v=>({id:v.id,type:v.type}))}
-async function bedrock(){const out=[];
- const gdk=await get('https://raw.githubusercontent.com/MinecraftBedrockArchiver/GdkLinks/master/urls.min.json').catch(()=>null);
- const walk=(o,type)=>{for(const[k,v]of Object.entries(o||{})){if(Array.isArray(v))out.push({id:k,type:type+' GDK',url:v[0]});else if(typeof v=='object')walk(v,k)}};walk(gdk,'release');
- let uwp;for(const u of['https://www.raythnetwork.co.uk/versions.php?type=json','https://mrarm.io/r/w10-vdb']){try{uwp=await get(u);break}catch(e){}}
- if(Array.isArray(uwp))uwp.forEach(v=>out.push({id:v[0],type:['release','beta','preview'][v[2]]+' UWP'}));
- if(!out.length)throw 0;return out.sort((a,b)=>b.id.localeCompare(a.id,0,{numeric:true}))}
+async function bedrock(){const out=[];let err='';
+ const walk=(o,p)=>{for(const[k,v]of Object.entries(o||{})){const url=Array.isArray(v)&&v.find(x=>typeof x=='string'&&x.startsWith('http'));if(url)out.push({id:k,type:(/preview/i.test(p)?'preview':'release')+' GDK',url});else if(v&&typeof v=='object')walk(v,p+'/'+k)}};
+ try{walk(await get('https://raw.githubusercontent.com/MinecraftBedrockArchiver/GdkLinks/refs/heads/master/urls.min.json'),'')}catch(e){err=e}
+ for(const u of['https://mrarm.io/r/w10-vdb','https://www.raythnetwork.co.uk/versions.php?type=json']){try{const a=(await get(u)).filter(v=>Array.isArray(v)&&typeof v[0]=='string');a.forEach(v=>out.push({id:v[0],type:(['release','beta','preview'][v[2]]||'release')+' UWP'}));if(a.length)break}catch(e){err=e}}
+ if(!out.length)throw err||Error('empty');return out.sort((a,b)=>b.id.localeCompare(a.id,undefined,{numeric:true}))}
 function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
 function play(){win()?pywebview.api.play():window.A&&A.play()}
-function open_(u){win()?pywebview.api.open(u):window.A&&A.open(u)}
+function open_(u){win()?pywebview.api.open(u):window.A?A.open(u):window.open(u)}
 function draw(){const n=$('nav'),m=$('main');n.replaceChildren();m.replaceChildren();
  if(!lang){for(const[k,v]of[['uk','Українська'],['ru','Русский'],['en','English']])m.append(el('button',v,()=>{lang=S.lang=k;draw()}));return}
  for(const[k,v]of[['mp','MultiPlayer'],['bedrock','Minecraft Bedrock'],['java','Minecraft Java'],['skin',t(6)],['set',t(7)]]){const b=el('button',v,()=>{tab=k;draw()});if(k==tab)b.className='on';n.append(b)}
@@ -32,12 +32,12 @@ function draw(){const n=$('nav'),m=$('main');n.replaceChildren();m.replaceChildr
  else if(tab=='skin'){const i=el('input','');i.type='file';i.accept='image/png';const im=el('img','');im.width=256;im.style.imageRendering='pixelated';i.onchange=()=>im.src=URL.createObjectURL(i.files[0]);m.append(i,el('p',''),im)}
  else m.append(el('p',t(10)))}
 async function list(k,m){const h=el('h2',t(8));m.append(h);if(k=='bedrock')m.append(el('button',t(5),play));
- try{cache[k]=cache[k]||await(k=='java'?java():bedrock())}catch(e){h.textContent=t(9);return}
+ try{cache[k]=cache[k]||await(k=='java'?java():bedrock())}catch(e){h.textContent=t(9)+' ('+e+')';return}
  if(tab!=k||!h.isConnected)return;
  const q=el('input','');q.placeholder=t(2);const f=el('select','');for(const x of['',...new Set(cache[k].map(v=>v.type))]){const o=el('option',x||t(11));o.value=x;f.append(o)}
  const box=el('div','');m.append(q,f,box);
  const fill=()=>{const a=cache[k].filter(v=>v.id.includes(q.value)&&(!f.value||v.type==f.value));h.textContent=t(1)+': '+a.length;
   box.replaceChildren(...a.map(v=>{const r=el('div','');r.className='r'+(S[k]==v.id?' sel':'');r.append(el('span',v.id+'  ('+v.type+')'),el('button',t(3),()=>{S[k]=v.id;fill()}));if(v.url&&!window.A)r.append(el('button',t(4),()=>open_(v.url)));return r}))};
  q.oninput=f.onchange=fill;fill()}
-window.A?draw():addEventListener('pywebviewready',draw);
+draw();
 </script>
