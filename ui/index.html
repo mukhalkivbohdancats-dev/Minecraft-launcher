@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kishka Launcher</title>
+<style>
+body{margin:0;display:flex;height:100vh;font:15px system-ui;background:#f2efe6;color:#16241c}
+nav{background:#16241c;padding:12px;display:flex;flex-direction:column;gap:6px;width:170px}
+button,input,select{font:inherit;padding:9px 12px;border:2px solid #16241c;border-radius:6px;background:#fff;color:#16241c}
+nav button{background:none;border:0;color:#f2efe6;text-align:left}nav .on{background:#e8892b;color:#16241c}
+main{flex:1;overflow:auto;padding:18px}.r{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #cfc9b8}.r span{flex:1}.sel{background:#f7d9b5}
+@media(max-width:600px){nav{width:105px;padding:6px;font-size:13px}}
+</style><nav></nav><main></main>
+<script>
+const T={uk:['Мова','Версії','Пошук','Обрати','Завантажити','Грати','Скіни','Налаштування','Завантаження…','Не вдалося завантажити список. Перевірте інтернет.','Буде в наступній версії','Усі'],
+ru:['Язык','Версии','Поиск','Выбрать','Скачать','Играть','Скины','Настройки','Загрузка…','Не удалось загрузить список. Проверьте интернет.','Будет в следующей версии','Все'],
+en:['Language','Versions','Search','Select','Download','Play','Skins','Settings','Loading…','Could not load the list. Check your connection.','Coming in the next version','All']};
+const S=localStorage,$=s=>document.querySelector(s),cache={};let lang=S.lang,tab='java';
+const win=()=>window.pywebview,t=i=>T[lang||'uk'][i];
+const get=async u=>JSON.parse(win()?await pywebview.api.get(u):await (await fetch(u)).text());
+async function java(){return(await get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')).versions.map(v=>({id:v.id,type:v.type}))}
+async function bedrock(){const out=[];
+ const gdk=await get('https://raw.githubusercontent.com/MinecraftBedrockArchiver/GdkLinks/master/urls.min.json').catch(()=>null);
+ const walk=(o,type)=>{for(const[k,v]of Object.entries(o||{})){if(Array.isArray(v))out.push({id:k,type:type+' GDK',url:v[0]});else if(typeof v=='object')walk(v,k)}};walk(gdk,'release');
+ let uwp;for(const u of['https://www.raythnetwork.co.uk/versions.php?type=json','https://mrarm.io/r/w10-vdb']){try{uwp=await get(u);break}catch(e){}}
+ if(Array.isArray(uwp))uwp.forEach(v=>out.push({id:v[0],type:['release','beta','preview'][v[2]]+' UWP'}));
+ if(!out.length)throw 0;return out.sort((a,b)=>b.id.localeCompare(a.id,0,{numeric:true}))}
+function el(tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;return e}
+function play(){win()?pywebview.api.play():window.A&&A.play()}
+function open_(u){win()?pywebview.api.open(u):window.A&&A.open(u)}
+function draw(){const n=$('nav'),m=$('main');n.replaceChildren();m.replaceChildren();
+ if(!lang){for(const[k,v]of[['uk','Українська'],['ru','Русский'],['en','English']])m.append(el('button',v,()=>{lang=S.lang=k;draw()}));return}
+ for(const[k,v]of[['mp','MultiPlayer'],['bedrock','Minecraft Bedrock'],['java','Minecraft Java'],['skin',t(6)],['set',t(7)]]){const b=el('button',v,()=>{tab=k;draw()});if(k==tab)b.className='on';n.append(b)}
+ if(tab=='java'||tab=='bedrock')list(tab,m);
+ else if(tab=='set'){m.append(el('p','Java: '+(S.java||'—')),el('p','Bedrock: '+(S.bedrock||'—')),el('button',t(0),()=>{lang='';draw()}))}
+ else if(tab=='skin'){const i=el('input','');i.type='file';i.accept='image/png';const im=el('img','');im.width=256;im.style.imageRendering='pixelated';i.onchange=()=>im.src=URL.createObjectURL(i.files[0]);m.append(i,el('p',''),im)}
+ else m.append(el('p',t(10)))}
+async function list(k,m){const h=el('h2',t(8));m.append(h);if(k=='bedrock')m.append(el('button',t(5),play));
+ try{cache[k]=cache[k]||await(k=='java'?java():bedrock())}catch(e){h.textContent=t(9);return}
+ if(tab!=k||!h.isConnected)return;
+ const q=el('input','');q.placeholder=t(2);const f=el('select','');for(const x of['',...new Set(cache[k].map(v=>v.type))]){const o=el('option',x||t(11));o.value=x;f.append(o)}
+ const box=el('div','');m.append(q,f,box);
+ const fill=()=>{const a=cache[k].filter(v=>v.id.includes(q.value)&&(!f.value||v.type==f.value));h.textContent=t(1)+': '+a.length;
+  box.replaceChildren(...a.map(v=>{const r=el('div','');r.className='r'+(S[k]==v.id?' sel':'');r.append(el('span',v.id+'  ('+v.type+')'),el('button',t(3),()=>{S[k]=v.id;fill()}));if(v.url&&!window.A)r.append(el('button',t(4),()=>open_(v.url)));return r}))};
+ q.oninput=f.onchange=fill;fill()}
+window.A?draw():addEventListener('pywebviewready',draw);
+</script>
