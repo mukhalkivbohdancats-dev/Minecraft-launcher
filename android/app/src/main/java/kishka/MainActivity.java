@@ -56,6 +56,11 @@ public class MainActivity extends Activity {
         startActivity(i);
     }
     @JavascriptInterface public void open(String url) {
-        if (url.startsWith("http")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        if (!url.startsWith("http") && !url.startsWith("minecraft://?addExternalServer=")) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Minecraft не знайдено", Toast.LENGTH_LONG).show();
+        }
     }
 }
