@@ -2,6 +2,6 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'kishka'
     compileSdk 35
-    defaultConfig { applicationId 'ua.kishka.launcher'; minSdk 24; targetSdk 35; versionCode 1; versionName '1.0' }
+    defaultConfig { applicationId 'ua.kishka.launcher'; minSdk 24; targetSdk 35; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName(System.getenv('VERSION') ?: '1.0') }
     sourceSets { main { assets.srcDirs = ['../../ui'] } }
 }
