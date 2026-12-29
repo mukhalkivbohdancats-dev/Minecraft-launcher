@@ -1,6 +1,8 @@
-import base64, json, os, subprocess, sys, time, urllib.request, webbrowser, webview
+import base64, json, os, re, subprocess, sys, time, urllib.request, webbrowser, webview
 import minecraft_launcher_lib as mll
+import net
 
+SERVER = ""  # наприклад wss://назва.onrender.com
 CLIENT_ID = ""  # впишіть Application (client) ID, схвалений Mojang
 REDIRECT = "https://login.microsoftonline.com/common/oauth2/nativeclient"
 GAME = os.path.join(os.path.expanduser("~"), ".kishka")
@@ -8,6 +10,37 @@ GAME = os.path.join(os.path.expanduser("~"), ".kishka")
 class Api:
     _window = _account = None
     _busy = False
+    _args, _host, _listener = [], None, None
+    def players(self):
+        try:
+            return net.players(SERVER) if SERVER else []
+        except Exception:
+            return []
+    def host(self, nick, public, version):
+        if not SERVER:
+            return "Впишіть SERVER в app.py"
+        try:
+            with open(os.path.join(GAME, "logs", "latest.log"), errors="ignore") as f:
+                ports = re.findall(r"(?:Started serving on|hosted on port)\D*(\d+)", f.read())
+            if not ports:
+                return "Спершу в грі відкрийте світ для локальної мережі"
+            if self._host:
+                self._host.close()
+            self._host = net.Host(SERVER, int(ports[-1]), nick, version, public)
+            return "Код кімнати: " + self._host.code
+        except Exception as e:
+            return f"Помилка: {e}"
+    def join(self, code, version):
+        if not SERVER or not version:
+            return "Потрібні SERVER в app.py і вибрана версія Java"
+        if self._listener:
+            self._listener.close()
+        self._listener, port = net.join(SERVER, code.strip())
+        self._args = ["--server", "127.0.0.1", "--port", str(port), "--quickPlayMultiplayer", f"127.0.0.1:{port}"]
+        try:
+            return self.play_java(version)
+        finally:
+            self._args = []
     def get(self, url):
         req = urllib.request.Request(url, headers={"User-Agent": "KishkaLauncher/1.0"})
         return urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig")
@@ -58,7 +91,7 @@ class Api:
             a = self._account
             command = mll.command.get_minecraft_command(version, GAME, {"username": a["name"], "uuid": a["id"], "token": a["access_token"]})
             with open(os.path.join(GAME, "kishka.log"), "w") as log:
-                subprocess.Popen(command, cwd=GAME, stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                subprocess.Popen(command + self._args, cwd=GAME, stdin=subprocess.DEVNULL, stdout=log, stderr=log, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             return "Minecraft запускається"
         except Exception as e:
             return f"Помилка: {type(e).__name__} {e}"
