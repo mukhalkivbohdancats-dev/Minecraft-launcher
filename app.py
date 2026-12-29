@@ -3,7 +3,7 @@ import minecraft_launcher_lib as mll
 import net
 
 SERVER = "wss://minecraft-launcher-25e2.onrender.com"
-CLIENT_ID = ""  # впишіть Application (client) ID, схвалений Mojang
+CLIENT_ID = "4e74a5c7-1e22-48e8-94b2-03cafe4dc875"  # впишіть Application (client) ID, схвалений Mojang
 REDIRECT = "https://login.microsoftonline.com/common/oauth2/nativeclient"
 GAME = os.path.join(os.path.expanduser("~"), ".kishka")
 
