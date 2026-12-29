@@ -8,6 +8,7 @@ section{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));ga
 article{background:#222742;border-top:10px solid #56c96a;border-radius:12px;padding:4px 18px}</style>
 <header><canvas id=c width=240 height=100 aria-label="Піксельний пейзаж із рудим котом"></canvas></header>
 <h1>Kishka Launcher</h1><p>Версії Java та Bedrock і редактор скінів в одному лаунчері.</p>
+<p id=ver></p>
 <a id=exe>Завантажити для Windows</a><a id=apk>Завантажити для Android</a><a class=alt href="#help">Help</a>
 <section id=help>
 <article><h3>Windows</h3><p>Якщо з’явиться SmartScreen, натисніть «Докладніше», потім «Виконати в будь-якому разі».</p></article>
@@ -16,7 +17,9 @@ article{background:#222742;border-top:10px solid #56c96a;border-radius:12px;padd
 </section>
 <script>
 const user=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||location.hostname;
-for(const e of['exe','apk'])document.getElementById(e).href=`https://github.com/${user}/${repo}/releases/latest/download/Kishka_Launcher_1.0.${e}`;
+const releases=`${user}/${repo}/releases`;
+for(const e of['exe','apk'])document.getElementById(e).href=`https://github.com/${releases}/latest`;
+fetch(`https://api.github.com/repos/${releases}/latest`,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.tag_name)document.getElementById('ver').textContent='Версія '+d.tag_name.replace(/^v/,'');for(const a of d.assets||[]){const e=a.name.split('.').pop();if(e=='exe'||e=='apk')document.getElementById(e).href=a.browser_download_url}}).catch(()=>{});
 function scene(c,T=0){const x=c.getContext('2d'),W=c.width,H=c.height,R=(k,a,b,w=1,h=1)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},g=i=>((H*.76+Math.sin(i/31+2)*6)/4|0)*4;
  ['#171a45','#2d2a6b','#573a7e','#9c4c78','#e07560','#ffab4d'].forEach((k,i)=>R(k,0,i*H/8|0,W,H));
  for(let i=0;i<50;i++)R('#fff',i*47%W,i*29%(H/3|0));R('#ffe08a',W-42,12,14,14);
