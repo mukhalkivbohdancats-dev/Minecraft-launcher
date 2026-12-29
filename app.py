@@ -45,7 +45,9 @@ class Api:
         req = urllib.request.Request(url, headers={"User-Agent": "KishkaLauncher/1.0"})
         return urllib.request.urlopen(req, timeout=30).read().decode("utf-8-sig")
     def open(self, url):
-        if url.startswith(("http://", "https://")):
+        if url.startswith("minecraft://?addExternalServer="):
+            os.startfile(url)
+        elif url.startswith(("http://", "https://")):
             webbrowser.open(url)
     def play(self):
         os.startfile("minecraft://")
