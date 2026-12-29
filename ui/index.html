@@ -1,24 +1,29 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kishka Launcher</title>
 <style>
-*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;font:15px system-ui,sans-serif;background:#171a2b;color:#f4f1ff}
-nav{width:220px;background:#10121f;padding:16px 12px;display:flex;flex-direction:column;gap:10px}
-main{flex:1;min-height:0;overflow:auto;padding:20px}h1{margin:0 0 6px}small{color:#d6d8ee}
-button,.btn,input[type=search]{font:700 14px system-ui;border:0;border-radius:8px;padding:11px 14px;background:#2b3153;color:#fff;cursor:pointer}
-button:active,.btn:active{transform:translateY(3px);box-shadow:none}
-.on{background:#ff9d2e;color:#1d1200;box-shadow:0 4px 0 #a85a08}
-.logo{font:900 30px system-ui;color:#ff9d2e;text-shadow:0 4px 0 #6d3600;padding:0 6px 10px}
-nav button{text-align:left;font-size:16px}
-.hero{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end;min-height:230px;padding:22px;border-radius:16px;border:3px solid #0008;background:var(--scene) center/cover;image-rendering:pixelated;text-shadow:0 3px 0 #000}nav button:hover,.v:hover{filter:brightness(1.3)}
-.play{background:#4fd06a;color:#06240d;font-size:24px;padding:16px 46px;box-shadow:0 6px 0 #24803a}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
-.v{display:flex;gap:10px;align-items:center;background:#222742;border:2px solid #343b61;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
-.v b{flex:1}.v.sel{border-color:#ff9d2e;background:#3a2f3a}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;font:15px system-ui,sans-serif;color:#2b1d12;background:#9ad4ff var(--scene) center bottom/cover;image-rendering:pixelated}
+nav{display:flex;flex-shrink:0;gap:6px;align-items:center;padding:10px;overflow-x:auto;background:#3b2a1c;border-bottom:8px solid #56c96a}
+.logo{font:900 24px system-ui;color:#ffd23f;padding:0 14px 0 6px;text-shadow:0 3px 0 #000}
+main{flex:1;min-height:0;overflow:auto;width:min(1000px,96%);margin:12px auto;padding:16px 16px 0;background:#f6ecd2f2;border:4px solid #3b2a1c;display:flex;flex-direction:column}
+main>*{flex-shrink:0}main::after{content:"";padding-bottom:16px}
+h1{margin:0 0 6px}small{color:#6b5640}
+button,.btn,input[type=search]{font:800 14px system-ui;padding:10px 14px;cursor:pointer;color:#1c1c1c;background:#cfcfcf;border:3px solid;border-color:#fff #555 #555 #fff}
+input[type=search]{background:#fff;border-color:#555 #fff #fff #555;cursor:text}
+button:hover,.btn:hover{filter:brightness(1.1)}button:active,.btn:active{border-color:#555 #fff #fff #555}
+nav button{white-space:nowrap}.on{background:#8be060}
+.play{background:#2f8a22;color:#fff;font-size:24px;padding:12px 56px;text-shadow:0 2px 0 #000}
+.hero{order:9;position:sticky;bottom:0;margin:12px -16px -16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;background:#3b2a1c;color:#fff}
+.hero h1{font-size:18px;margin:0}.hero small{color:#ffe9a8;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+.v{display:flex;gap:10px;align-items:center;padding:10px;margin-bottom:8px;background:#fffaf0;border:3px solid #a98c5f;cursor:pointer}.v b{flex:1}
+.v:hover{background:#fff}.v.sel{background:#d6f5c6;border-color:#2f8a22}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.grid .v{flex-direction:column;margin:0;text-align:center}
+.grid .v::before{content:"";width:44px;height:44px;background:linear-gradient(#56c96a 0 30%,#2e8a42 30% 40%,#8a5a3a 40%);box-shadow:inset -7px -7px 0 #0003}
 canvas{image-rendering:pixelated}
-#pad{width:min(512px,100%);aspect-ratio:1;touch-action:none;border-radius:6px;background:repeating-conic-gradient(#454c78 0 25%,#353b61 0 50%) 0 0/3.125% 3.125%}
-#view{width:160px;background:#222742;border-radius:10px;padding:8px}
-.sw{width:34px;height:34px;border:2px solid #fff6}
-#toast{position:fixed;right:12px;top:12px;max-width:80%;background:#fff;color:#171a2b;padding:12px;border-radius:8px}
-@media(max-width:700px){body{flex-direction:column-reverse}nav{width:100%;flex-direction:row;overflow-x:auto;padding:8px}.logo{display:none}nav button{white-space:nowrap;font-size:12px}main{padding:12px}}
+#pad{width:min(480px,100%);aspect-ratio:1;touch-action:none;border:4px solid #3b2a1c;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/3.125% 3.125%}
+#view{width:160px;background:#fffaf0;border:3px solid #a98c5f;padding:8px}
+.sw{width:34px;height:34px}
+#toast{position:fixed;right:12px;top:70px;max-width:80%;background:#3b2a1c;color:#fff;padding:12px;border:3px solid #ffd23f}
 </style><nav></nav><main></main><div id=toast hidden></div>
 <script>
 const T={uk:'Грати|Пошук версії|Завантажити|Завантаження…|Список не завантажився|Спробувати ще|Не вибрано|Скіни|Налаштування|Усі|Вибрати PNG|Зберегти PNG|Шаблон|Очистити|Олівець|Гумка|Заливка|Піпетка|Назад|Потрібен PNG 64×64 або 64×32|Збережено: |Java: minecraft.net → профіль → скін. Bedrock: Гардеробна → імпорт скіна.|Мультиплеєр ще не зроблено.|Java запускається лише у Windows-версії.|Працює лише в програмі .exe або .apk.|«Грати» відкриває встановлений Bedrock.',
@@ -57,7 +62,7 @@ async function versions(k,m){const sel=h('small',{textContent:S[k]||t(6)});
  const info=h('p',{textContent:t(3)});m.append(info);
  try{cache[k]??=await(k=='java'?java():bedrock())}catch(e){if(info.isConnected){info.textContent=t(4)+': '+e.message;m.append(btn(t(5),draw,'on'))}return}
  if(!info.isConnected)return;let type='';
- const q=h('input',{type:'search',placeholder:t(1)}),chips=h('div',{className:'row'}),box=h('div');
+ const q=h('input',{type:'search',placeholder:t(1)}),chips=h('div',{className:'row'}),box=h('div',{className:'grid'});
  const fill=()=>{const a=cache[k].filter(v=>v.id.includes(q.value)&&(!type||v.type==type));info.textContent=a.length+' / '+cache[k].length;
   chips.replaceChildren(q,...['',...new Set(cache[k].map(v=>v.type))].map(x=>btn(x||t(9),()=>{type=x;fill()},type==x?'on':'')));
   box.replaceChildren(...a.map(v=>{const r=h('div',{className:'v'+(S[k]==v.id?' sel':''),onclick:()=>{S[k]=sel.textContent=v.id;fill()}},h('b',{textContent:v.id}),h('small',{textContent:v.type}));
@@ -85,10 +90,10 @@ function editor(m){const file=h('input',{type:'file',accept:'image/png',hidden:t
  h('div',{className:'row'},...[14,15,16,17].map(i=>btn(t(i),()=>{tool=i;draw()},tool==i?'on':'')),picker,...['#000000','#ffffff','#e0a77d','#5a3418','#e8892b','#d63c3c','#46b45a','#35406e'].map(c=>h('button',{className:'sw',style:'background:'+c,onclick:()=>{color=picker.value=c}}))),
  h('div',{className:'row'},skin,view),h('p',{textContent:t(21)}))}
 function scene(c,T=0){const x=c.getContext('2d'),W=c.width,H=c.height,R=(k,a,b,w=1,h=1)=>{x.fillStyle=k;x.fillRect(a,b,w,h)},g=i=>((H*.76+Math.sin(i/31+2)*6)/4|0)*4;
- ['#171a45','#2d2a6b','#573a7e','#9c4c78','#e07560','#ffab4d'].forEach((k,i)=>R(k,0,i*H/8|0,W,H));
- for(let i=0;i<50;i++)R('#fff',i*47%W,i*29%(H/3|0));R('#ffe08a',W-42,12,14,14);
- for(const[a,b]of[[20,18],[110,30],[190,10]]){const p=(a+T)%(W+40)-30;R('#f7c9d0',p,b,24,4);R('#f7c9d0',p+6,b-4,12,4)}
- for(let i=0;i<W;i+=4)R('#46306b',i,((H*.6+Math.sin(i/23)*8)/4|0)*4,4,H);
+ ['#5aaeff','#6ebaff','#84c7ff','#9ad4ff','#b9e2ff','#d9f0ff'].forEach((k,i)=>R(k,0,i*H/8|0,W,H));
+ R('#ffe08a',W-42,12,14,14);
+ for(const[a,b]of[[20,18],[110,30],[190,10]]){const p=(a+T)%(W+40)-30;R('#ffffff',p,b,24,4);R('#ffffff',p+6,b-4,12,4)}
+ for(let i=0;i<W;i+=4)R('#79b8a6',i,((H*.6+Math.sin(i/23)*8)/4|0)*4,4,H);
  for(let i=0;i<W;i+=4){const y=g(i);R('#56c96a',i,y,4,4);R('#2e8a42',i,y+4,4,2);R('#6b4a33',i,y+6,4,14);R('#565a70',i,y+20,4,H);if(i*7%5<2)R('#8a6343',i+1,y+9,2,2)}
  for(const a of[24,64,W-40]){const y=g(a);R('#5b3a22',a,y-12,4,12);R('#23713a',a-6,y-24,16,12);R('#2e8a42',a-2,y-28,8,4)}
  const cx=W*.68|0,cy=g(cx+4)-10,C={o:'#ff9d2e',k:'#22160c',p:'#ff6f91',w:'#fff1d6'};
