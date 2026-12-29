@@ -1,6 +1,26 @@
 const http = require('http'), { randomUUID } = require('crypto'), { WebSocketServer } = require('ws');
-const rooms = new Map(), waiting = new Map();
+const rooms = new Map(), waiting = new Map(), board = new Map();
+const clean = () => board.forEach((v, k) => Date.now() - v.at > 30 * 60000 && board.delete(k));
+const cut = (v, n) => String(v || '').replace(/[|<>\r\n]/g, '').trim().slice(0, n);
 const server = http.createServer((req, res) => {
+  res.setHeader('access-control-allow-origin', '*');
+  if (req.url === '/board') {
+    clean();
+    if (req.method !== 'POST') return res.end(JSON.stringify([...board.values()].map(({ nick, tag, address }) => ({ nick, tag, address }))));
+    let body = '';
+    req.on('data', d => { body += d; if (body.length > 1000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const p = JSON.parse(body), id = cut(p.id, 40), entry = { nick: cut(p.nick, 16), tag: cut(p.tag, 20), address: cut(p.address, 64), at: Date.now() };
+        if (!id) throw 0;
+        if (p.remove) { board.delete(id); return res.end('ok'); }
+        if (!entry.nick || (entry.address && !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(entry.address))) throw 0;
+        if (board.size >= 200) board.delete(board.keys().next().value);
+        board.set(id, entry); res.end('ok');
+      } catch { res.statusCode = 400; res.end('bad'); }
+    });
+    return;
+  }
   if (req.url !== '/players') return res.end('ok');
   res.setHeader('content-type', 'application/json');
   res.end(JSON.stringify([...rooms].filter(([, r]) => r.open).map(([id, r]) => ({ id, nick: r.nick, version: r.version }))));
