@@ -2,7 +2,7 @@ import base64, json, os, re, subprocess, sys, time, urllib.request, webbrowser, 
 import minecraft_launcher_lib as mll
 import net
 
-SERVER = ""  # наприклад wss://назва.onrender.com
+SERVER = "wss://minecraft-launcher-25e2.onrender.com"
 CLIENT_ID = ""  # впишіть Application (client) ID, схвалений Mojang
 REDIRECT = "https://login.microsoftonline.com/common/oauth2/nativeclient"
 GAME = os.path.join(os.path.expanduser("~"), ".kishka")
