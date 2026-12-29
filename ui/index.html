@@ -42,8 +42,15 @@ function draw(){const n=$('nav'),m=$('main');n.replaceChildren();m.replaceChildr
  if(!lang){m.append(h('h1',{textContent:'Kishka Launcher'}),h('div',{className:'row'},...[['uk','Українська'],['ru','Русский'],['en','English']].map(([k,v])=>btn(v,()=>{lang=S.lang=k;draw()},'play'))));return}
  n.append(h('div',{className:'logo',textContent:'Kishka'}),...[['mp','🌐 MultiPlayer'],['bedrock','⛏️ Minecraft Bedrock'],['java','☕ Minecraft Java'],['skin','🎨 '+t(7)],['set','⚙️ '+t(8)]].map(([k,v])=>btn(v,()=>{tab=k;draw()},tab==k?'on':'')));
  if(tab=='java'||tab=='bedrock')versions(tab,m);else if(tab=='skin')editor(m);
- else if(tab=='mp')m.append(h('h1',{textContent:'MultiPlayer'}),h('p',{textContent:t(22)}));
+ else if(tab=='mp')multiplayer(m);
  else m.append(h('h1',{textContent:t(8)}),h('p',{textContent:'Java: '+(S.java||t(6))}),h('p',{textContent:'Bedrock: '+(S.bedrock||t(6))}),btn('Українська / Русский / English',()=>{lang='';draw()}))}
+const M={uk:'Нік|Код кімнати|Показати в списку|Сервер|Увійти за кодом|Оновити|Грати|Мультиплеєр працює у Windows-версії.',ru:'Ник|Код комнаты|Показать в списке|Сервер|Войти по коду|Обновить|Играть|Мультиплеер работает в версии для Windows.',en:'Nickname|Room code|Show in list|Server|Join by code|Refresh|Play|Multiplayer works in the Windows version.'};
+async function multiplayer(m){const api=window.pywebview?.api,s=M[lang].split('|'),say=x=>x&&toast(x);
+ const nick=h('input',{type:'search',placeholder:s[0],value:S.nick||'Kishka'+Math.floor(100+Math.random()*900),onchange:()=>S.nick=nick.value}),code=h('input',{type:'search',placeholder:s[1]}),pub=h('input',{type:'checkbox'}),list=h('div');
+ m.append(h('div',{className:'row'},h('h1',{textContent:'MultiPlayer'}),nick));
+ if(!api?.host)return m.append(h('p',{textContent:s[7]}));
+ m.append(h('div',{className:'row'},h('label',{},pub,' '+s[2]),btn(s[3],()=>api.host(nick.value,pub.checked,S.java||'').then(say),'on')),h('div',{className:'row'},code,btn(s[4],()=>api.join(code.value,S.java||'').then(say)),btn(s[5],draw)),list);
+ for(const p of await api.players())list.append(h('div',{className:'v'},h('b',{textContent:p.nick}),h('small',{textContent:p.version}),btn(s[6],()=>api.join(p.id,p.version).then(say),'on')))}
 function play(k){if(k=='java'){if(!window.pywebview?.api?.play_java)toast(t(23));else if(!S.java)toast(t(6));else{toast(t(3));pywebview.api.play_java(S.java).then(toast)}}else if(window.A)A.play();else if(window.pywebview?.api?.play)pywebview.api.play();else toast(t(24))}
 async function versions(k,m){const sel=h('small',{textContent:S[k]||t(6)});
  m.append(h('div',{className:'hero'},h('div',{},h('h1',{textContent:'Minecraft '+(k=='java'?'Java':'Bedrock')}),sel),btn('▶ '+t(0),()=>play(k),'play')),h('p',{textContent:t(k=='java'?23:25)}));
